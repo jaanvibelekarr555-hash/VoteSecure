@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>VoteSecure | Online Voting System</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .access-section {
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .access-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 22px;
+            margin-top: 30px;
+        }
+
+        .access-card {
+            background: white;
+            border: 1px solid #e1e6ef;
+            border-radius: 12px;
+            padding: 30px 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+        }
+
+        .access-icon {
+            font-size: 38px;
+            margin-bottom: 12px;
+        }
+
+        .access-card h3 {
+            color: #2457c5;
+            margin-bottom: 12px;
+        }
+
+        .access-card p {
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+
+        .access-btn {
+            display: inline-block;
+            background: #2457c5;
+            color: white;
+            padding: 11px 22px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .access-btn:hover {
+            background: #19449f;
+        }
+
+        .register-card {
+            border-top: 4px solid #2457c5;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="logo">VoteSecure</div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="#about">About</a>
+            <a href="#access">Login / Register</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- Hero Section -->
+        <section class="hero">
+
+            <div class="hero-content">
+
+                <h1>Make Your Vote Count</h1>
+
+                <p>
+                    A simple and secure platform to manage elections,
+                    eligible voters and candidates in one place.
+                </p>
+
+                <a href="#access" class="primary-btn">
+                    Get Started
+                </a>
+
+            </div>
+
+            <div class="hero-info">
+
+                <div class="info-icon">✓</div>
+
+                <h3>Secure Voting</h3>
+
+                <p>
+                    Designed for transparent and reliable
+                    election management.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- Login and Registration Section -->
+        <section class="access-section" id="access">
+
+            <h2>Access VoteSecure</h2>
+
+            <p class="section-subtitle">
+                Choose your account type to continue.
+            </p>
+
+            <div class="access-container">
+
+                <!-- Voter Login -->
+                <div class="access-card">
+
+                    <div class="access-icon">👤</div>
+
+                    <h3>Voter Login</h3>
+
+                    <p>
+                        Log in to view available elections,
+                        cast your vote and check election results.
+                    </p>
+
+                    <a href="login.html?role=voter" class="access-btn">
+                        Login as Voter
+                    </a>
+
+                </div>
+
+                <!-- Admin Login -->
+                <div class="access-card">
+
+                    <div class="access-icon">🛡️</div>
+
+                    <h3>Admin Login</h3>
+
+                    <p>
+                        Access the administration dashboard to
+                        manage voters, elections and candidates.
+                    </p>
+
+                    <a href="login.html?role=admin" class="access-btn">
+                        Login as Admin
+                    </a>
+
+                </div>
+
+                <!-- Voter Registration -->
+                <div class="access-card register-card">
+
+                    <div class="access-icon">📝</div>
+
+                    <h3>Voter Registration</h3>
+
+                    <p>
+                        New voter? Create your account using
+                        the email registered by the administrator.
+                    </p>
+
+                    <a href="register.html" class="access-btn">
+                        Register as Voter
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Features Section -->
+        <section class="features" id="about">
+
+            <h2>Our Platform Features</h2>
+
+            <p class="section-subtitle">
+                Everything needed to manage an election efficiently.
+            </p>
+
+            <div class="feature-container">
+
+                <div class="feature-card">
+                    <div class="feature-icon">👥</div>
+
+                    <h3>Voter Management</h3>
+
+                    <p>
+                        Manage eligible voters and maintain
+                        voter information.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🗳️</div>
+
+                    <h3>Online Voting</h3>
+
+                    <p>
+                        Allow eligible voters to cast their
+                        votes during active elections.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+
+                    <h3>Election Results</h3>
+
+                    <p>
+                        View candidate-wise vote counts
+                        according to election access permissions.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>
+            © 2026 VoteSecure. Online Voting Information System.
+        </p>
+    </footer>
+
+</body>
+</html>

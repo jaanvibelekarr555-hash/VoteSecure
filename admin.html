@@ -1,0 +1,297 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | VoteSecure</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .dashboard { max-width: 1100px; margin: 40px auto; padding: 20px; }
+        .admin-card { background: white; padding: 25px; margin: 22px 0; border: 1px solid #e1e6ef; border-radius: 10px; }
+        .admin-card h2 { margin-bottom: 18px; }
+        .admin-form { display: grid; gap: 12px; }
+        .admin-form input, .admin-form textarea, .admin-form select {
+            width: 100%; padding: 12px; border: 1px solid #ccc;
+            border-radius: 6px; font: inherit;
+        }
+        .admin-form button, .action-btn {
+            background: #2457C5; color: white; border: 0;
+            padding: 11px 18px; border-radius: 6px; cursor: pointer;
+        }
+        .admin-form button:hover, .action-btn:hover { background: #19449F; }
+        .item { padding: 12px 0; border-bottom: 1px solid #eee; }
+        .message { margin-top: 12px; font-weight: bold; }
+        .topbar { display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap; }
+        .topbar a { color:#2457C5; font-weight:bold; }
+        .topbar button { background:#202B3C; color:white; padding:10px 16px; border:0; border-radius:6px; cursor:pointer; }
+    </style>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">VoteSecure</div>
+    <nav><a href="index.html">Home</a></nav>
+</header>
+
+<main class="dashboard">
+    <div class="topbar">
+        <div>
+            <h1>Admin Dashboard</h1>
+            <p>Manage voters, elections and candidates.</p>
+        </div>
+        <div>
+            <a href="results.html">View Results</a>
+            <button id="logoutBtn">Logout</button>
+        </div>
+    </div>
+
+    <section class="admin-card">
+        <h2>Add Eligible Voter</h2>
+        <form id="voterForm" class="admin-form">
+            <input id="voterName" placeholder="Full name" required>
+            <input id="voterEmail" type="email" placeholder="Email address" required>
+            <input id="studentId" placeholder="Student ID" required>
+            <button type="submit">Add Voter</button>
+        </form>
+        <p id="voterMessage" class="message"></p>
+    </section>
+
+    <section class="admin-card">
+        <h2>Create Election</h2>
+        <form id="electionForm" class="admin-form">
+            <input id="electionTitle" placeholder="Election title" required>
+            <textarea id="electionDescription" placeholder="Election description"></textarea>
+            <label>Start date and time</label>
+            <input id="startTime" type="datetime-local" required>
+            <label>End date and time</label>
+            <input id="endTime" type="datetime-local" required>
+            <button type="submit">Create Election</button>
+        </form>
+        <p id="electionMessage" class="message"></p>
+    </section>
+
+    <section class="admin-card">
+        <h2>Add Candidate</h2>
+        <form id="candidateForm" class="admin-form">
+            <select id="candidateElection" required>
+                <option value="">Select election</option>
+            </select>
+            <input id="candidateName" placeholder="Candidate name" required>
+            <input id="candidateDepartment" placeholder="Department">
+            <textarea id="candidateManifesto" placeholder="Candidate manifesto"></textarea>
+            <button type="submit">Add Candidate</button>
+        </form>
+        <p id="candidateMessage" class="message"></p>
+    </section>
+
+    <section class="admin-card">
+        <h2>Manage Elections</h2>
+        <div id="electionList">Loading elections...</div>
+    </section>
+
+    <section class="admin-card">
+        <h2>Registered Voters</h2>
+        <div id="voterList">Loading voters...</div>
+    </section>
+</main>
+
+<footer class="footer">
+    <p>© 2026 VoteSecure. Online Voting Information System.</p>
+</footer>
+
+<script type="module">
+import { supabase } from './js/supabase.js';
+
+const $ = id => document.getElementById(id);
+
+async function checkAdmin() {
+    const { data: { user }, error } = await supabase.auth.getUser();
+
+    if (error || !user) {
+        location.href = 'login.html';
+        return false;
+    }
+
+    const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('role, full_name')
+        .eq('id', user.id)
+        .single();
+
+    if (profileError || profile?.role !== 'admin') {
+        alert('Access denied. Admin account required.');
+        location.href = 'voter.html';
+        return false;
+    }
+
+    return true;
+}
+
+async function loadElections() {
+    const { data, error } = await supabase
+        .from('elections')
+        .select('*')
+        .order('id', { ascending: false });
+
+    if (error) {
+        $('electionList').textContent = error.message;
+        return;
+    }
+
+    $('electionList').innerHTML = '';
+    $('candidateElection').innerHTML = '<option value="">Select election</option>';
+
+    data.forEach(election => {
+        const option = document.createElement('option');
+        option.value = election.id;
+        option.textContent = election.title;
+        $('candidateElection').appendChild(option);
+
+        const item = document.createElement('div');
+        item.className = 'item';
+
+        const title = document.createElement('strong');
+        title.textContent = election.title;
+
+        const details = document.createElement('p');
+        details.textContent = `Status: ${election.status}`;
+
+        const select = document.createElement('select');
+        ['upcoming', 'active', 'completed'].forEach(status => {
+            const opt = document.createElement('option');
+            opt.value = status;
+            opt.textContent = status;
+            opt.selected = election.status === status;
+            select.appendChild(opt);
+        });
+
+        const update = document.createElement('button');
+        update.className = 'action-btn';
+        update.textContent = 'Update Status';
+        update.addEventListener('click', async () => {
+            const { error } = await supabase
+                .from('elections')
+                .update({ status: select.value })
+                .eq('id', election.id);
+
+            alert(error ? error.message : 'Election status updated.');
+            if (!error) loadElections();
+        });
+
+        item.append(title, details, select, update);
+        $('electionList').appendChild(item);
+    });
+
+    if (!data.length) $('electionList').textContent = 'No elections created yet.';
+}
+
+async function loadVoters() {
+    const { data, error } = await supabase
+        .from('voters')
+        .select('name, email, student_id, is_eligible')
+        .order('id', { ascending: false });
+
+    if (error) {
+        $('voterList').textContent = error.message;
+        return;
+    }
+
+    $('voterList').innerHTML = '';
+
+    data.forEach(voter => {
+        const item = document.createElement('div');
+        item.className = 'item';
+        item.textContent =
+            `${voter.name} | ${voter.student_id} | ${voter.email} | ${voter.is_eligible ? 'Eligible' : 'Not eligible'}`;
+        $('voterList').appendChild(item);
+    });
+
+    if (!data.length) $('voterList').textContent = 'No voters registered yet.';
+}
+
+$('voterForm').addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const voter = {
+        name: $('voterName').value.trim(),
+        email: $('voterEmail').value.trim().toLowerCase(),
+        student_id: $('studentId').value.trim(),
+        is_eligible: true
+    };
+
+    const { error } = await supabase.from('voters').insert(voter);
+
+    $('voterMessage').textContent = error
+        ? error.message
+        : 'Eligible voter added successfully.';
+
+    if (!error) {
+        $('voterForm').reset();
+        loadVoters();
+    }
+});
+
+$('electionForm').addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const start = new Date($('startTime').value);
+    const end = new Date($('endTime').value);
+
+    if (end <= start) {
+        $('electionMessage').textContent = 'End time must be after start time.';
+        return;
+    }
+
+    const election = {
+        title: $('electionTitle').value.trim(),
+        description: $('electionDescription').value.trim(),
+        start_time: start.toISOString(),
+        end_time: end.toISOString(),
+        status: 'upcoming'
+    };
+
+    const { error } = await supabase.from('elections').insert(election);
+
+    $('electionMessage').textContent = error
+        ? error.message
+        : 'Election created successfully.';
+
+    if (!error) {
+        $('electionForm').reset();
+        loadElections();
+    }
+});
+
+$('candidateForm').addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const candidate = {
+        election_id: Number($('candidateElection').value),
+        name: $('candidateName').value.trim(),
+        department: $('candidateDepartment').value.trim(),
+        manifesto: $('candidateManifesto').value.trim()
+    };
+
+    const { error } = await supabase.from('candidates').insert(candidate);
+
+    $('candidateMessage').textContent = error
+        ? error.message
+        : 'Candidate added successfully.';
+
+    if (!error) $('candidateForm').reset();
+});
+
+$('logoutBtn').addEventListener('click', async () => {
+    await supabase.auth.signOut();
+    location.href = 'login.html';
+});
+
+if (await checkAdmin()) {
+    await loadElections();
+    await loadVoters();
+}
+</script>
+
+</body>
+</html>

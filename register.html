@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voter Registration | VoteSecure</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">VoteSecure</div>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="login.html?role=voter">Voter Login</a>
+        </nav>
+    </header>
+
+    <main class="auth-page">
+
+        <div class="auth-heading">
+            <h1>Voter Registration</h1>
+            <p>Create your VoteSecure voter account.</p>
+        </div>
+
+        <p id="authMessage" class="auth-message"></p>
+
+        <div class="auth-container">
+
+            <section class="auth-card">
+                <h2>Register</h2>
+                <p>Enter your details to create your account.</p>
+
+                <form id="registerForm">
+
+                    <label for="fullName">Full Name</label>
+                    <input
+                        type="text"
+                        id="fullName"
+                        placeholder="Enter your full name"
+                        required
+                    >
+
+                    <label for="studentId">Student ID</label>
+                    <input
+                        type="text"
+                        id="studentId"
+                        placeholder="Enter your student ID"
+                        required
+                    >
+
+                    <label for="registerEmail">Email Address</label>
+                    <input
+                        type="email"
+                        id="registerEmail"
+                        placeholder="Enter your registered email"
+                        required
+                    >
+
+                    <label for="registerPassword">Password</label>
+                    <input
+                        type="password"
+                        id="registerPassword"
+                        placeholder="Create a password"
+                        minlength="6"
+                        required
+                    >
+
+                    <button type="submit" class="primary-btn auth-submit">
+                        Create Account
+                    </button>
+
+                </form>
+            </section>
+
+        </div>
+
+        <div class="back-home">
+            <p>Already registered? <a href="login.html?role=voter">Voter Login</a></p>
+            <a href="index.html">← Back to Home</a>
+        </div>
+
+    </main>
+
+    <script type="module" src="js/register.js"></script>
+
+</body>
+</html>

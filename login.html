@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | VoteSecure</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">VoteSecure</div>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="index.html#about">About</a>
+        </nav>
+    </header>
+
+    <main class="auth-page">
+
+        <div class="auth-heading">
+            <h1 id="loginHeading">Voter Login</h1>
+            <p id="loginDescription">
+                Login to access your VoteSecure account.
+            </p>
+        </div>
+
+        <p id="authMessage" class="auth-message"></p>
+
+        <div class="auth-container">
+
+            <section class="auth-card">
+                <h2>Login</h2>
+                <p>Enter your registered email and password.</p>
+
+                <form id="loginForm">
+
+                    <label for="loginEmail">Email Address</label>
+                    <input
+                        type="email"
+                        id="loginEmail"
+                        placeholder="Enter your email"
+                        required
+                    >
+
+                    <label for="loginPassword">Password</label>
+                    <input
+                        type="password"
+                        id="loginPassword"
+                        placeholder="Enter your password"
+                        required
+                    >
+
+                    <button type="submit" class="primary-btn auth-submit">
+                        Login
+                    </button>
+
+                </form>
+            </section>
+
+        </div>
+
+        <div class="back-home">
+            <p>New voter? <a href="register.html">Register here</a></p>
+            <a href="index.html">← Back to Home</a>
+        </div>
+
+    </main>
+
+    <script type="module" src="js/auth.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Election Results | VoteSecure</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .results-container {
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .results-card {
+            background: white;
+            padding: 25px;
+            margin-top: 25px;
+            border: 1px solid #e1e6ef;
+            border-radius: 10px;
+        }
+
+        select, button {
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 12px;
+        }
+
+        select {
+            border: 1px solid #ccc;
+            width: 100%;
+        }
+
+        button {
+            background: #2457C5;
+            color: white;
+            border: 0;
+            cursor: pointer;
+        }
+
+        .result-row {
+            padding: 15px;
+            margin-top: 12px;
+            background: #f5f7fc;
+            border-radius: 7px;
+        }
+
+        .message {
+            margin-top: 18px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">VoteSecure</div>
+    <nav>
+        <a href="admin.html">Admin Dashboard</a>
+        <a href="voter.html">Voter Dashboard</a>
+    </nav>
+</header>
+
+<main class="results-container">
+    <h1>Election Results</h1>
+    <p>View candidate-wise election results.</p>
+
+    <section class="results-card">
+
+        <label for="electionSelect">
+            <strong>Select Election</strong>
+        </label>
+
+        <select id="electionSelect">
+            <option value="">Loading elections...</option>
+        </select>
+
+        <button id="showResults">Show Results</button>
+
+        <div id="resultsOutput" class="message"></div>
+
+    </section>
+</main>
+
+<footer class="footer">
+    <p>© 2026 VoteSecure. Online Voting Information System.</p>
+</footer>
+
+<script type="module">
+import { supabase } from './js/supabase.js';
+
+const select = document.getElementById('electionSelect');
+const output = document.getElementById('resultsOutput');
+const showButton = document.getElementById('showResults');
+
+async function displayResults() {
+    const electionId = Number(select.value);
+
+    if (!electionId) {
+        output.textContent = 'Please select an election.';
+        return;
+    }
+
+    output.textContent = 'Loading results...';
+
+    const { data, error } = await supabase.rpc(
+        'get_election_results',
+        { p_election_id: electionId }
+    );
+
+    if (error) {
+        output.textContent = error.message;
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        output.textContent =
+            'No results are available for this election.';
+        return;
+    }
+
+    output.innerHTML = '<h2>Candidate-wise Results</h2>';
+
+    data.forEach(result => {
+        const row = document.createElement('div');
+        row.className = 'result-row';
+
+        const name = document.createElement('strong');
+        name.textContent = result.candidate_name;
+
+        const votes = document.createElement('p');
+        votes.textContent = `Total votes: ${result.total_votes}`;
+
+        row.append(name, votes);
+        output.appendChild(row);
+    });
+}
+
+async function initialize() {
+    try {
+        const {
+            data: { user },
+            error: authError
+        } = await supabase.auth.getUser();
+
+        if (authError) throw authError;
+
+        if (!user) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        const { data, error } = await supabase
+            .from('elections')
+            .select('id, title, status')
+            .order('id', { ascending: false });
+
+        if (error) throw error;
+
+        select.innerHTML =
+            '<option value="">Choose an election</option>';
+
+        data.forEach(election => {
+            const option = document.createElement('option');
+
+            option.value = election.id;
+            option.textContent =
+                `${election.title} (${election.status})`;
+
+            select.appendChild(option);
+        });
+
+        // Automatically select the election from the voter dashboard.
+        const params = new URLSearchParams(window.location.search);
+        const requestedElectionId = params.get('electionId');
+
+        if (requestedElectionId) {
+            const matchingOption = Array.from(select.options).find(
+                option => option.value === requestedElectionId
+            );
+
+            if (matchingOption) {
+                select.value = requestedElectionId;
+                await displayResults();
+            } else {
+                output.textContent = 'The requested election was not found.';
+            }
+        }
+
+    } catch (error) {
+        console.error('Results page error:', error);
+        output.textContent =
+            error.message || 'Unable to load elections.';
+    }
+}
+
+showButton.addEventListener('click', displayResults);
+
+initialize();
+</script>
+
+</body>
+</html>

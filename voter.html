@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voter Dashboard | VoteSecure</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .dashboard {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .dashboard-card {
+            background: white;
+            padding: 25px;
+            border: 1px solid #e1e6ef;
+            border-radius: 10px;
+            margin: 25px 0;
+        }
+
+        .election-card {
+            background: white;
+            padding: 25px;
+            border: 1px solid #e1e6ef;
+            border-radius: 10px;
+            margin: 25px 0;
+        }
+
+        .candidate-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .candidate-card {
+            border: 1px solid #e1e6ef;
+            border-radius: 9px;
+            padding: 20px;
+        }
+
+        .candidate-card h3 {
+            color: #2457c5;
+            margin-bottom: 8px;
+        }
+
+        .vote-btn, .logout-btn {
+            background: #2457c5;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .vote-btn:hover, .logout-btn:hover {
+            background: #19449f;
+        }
+
+        .vote-btn:disabled {
+            background: #8995aa;
+            cursor: not-allowed;
+        }
+
+        .logout-btn {
+            float: right;
+            margin-top: 0;
+        }
+
+        .status-message {
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        .success { color: green; }
+        .error { color: #c62828; }
+
+        @media(max-width: 600px) {
+            .dashboard-card, .election-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="dashboard">
+
+        <button id="logoutBtn" class="logout-btn">Logout</button>
+
+        <h1>Voter Dashboard</h1>
+        <p>Welcome, <strong id="welcomeName">Loading...</strong></p>
+
+        <section class="dashboard-card">
+            <h2>Your Information</h2>
+            <p><strong>Name:</strong> <span id="voterName">Loading...</span></p>
+            <p><strong>Student ID:</strong> <span id="studentId">Loading...</span></p>
+            <p><strong>Email:</strong> <span id="voterEmail">Loading...</span></p>
+            <p><strong>Eligibility:</strong> <span id="eligibility">Checking...</span></p>
+        </section>
+
+        <section>
+            <h2>Available Elections</h2>
+            <p>Check election details and cast your vote.</p>
+
+            <div id="electionsContainer">
+                Loading elections...
+            </div>
+        </section>
+
+        <p id="statusMessage" class="status-message"></p>
+
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 VoteSecure. Online Voting Information System.</p>
+    </footer>
+
+    <script type="module" src="js/voter.js"></script>
+
+</body>
+</html>
